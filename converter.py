@@ -2,7 +2,7 @@ import subprocess
 import os
 import re
 
-OUTPUT_DIR = "output"
+OUTPUT_DIR = os.environ.get("YTALBY_OUTPUT", "output")  # ytdwnldr.bat points this at the Desktop
 
 def safe_name(title):
     # strip characters Windows does not allow in filenames
