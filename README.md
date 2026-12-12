@@ -84,25 +84,13 @@ pip install -r requirements.txt
 
 ### Step 1:
 
-In **converter.py**, modify:
-
-from:
-```bash
-OUTPUT_DIR = "output"
-```
-to:
-```bash
-OUTPUT_DIR = os.path.join(os.path.expanduser("~"), "Desktop")
-```
-### Step 2:
-
 In **ytdwnldr.bat**, update:
 
 ```bash
 cd /d "C:\Users\updatethispath\ytalby"
 ```
 
-### Step 3:
+### Step 2:
 
 - Create a shortcut for **ytdwnldr.bat** on Desktop.
 
@@ -114,7 +102,7 @@ cd /d "C:\Users\updatethispath\ytalby"
 
 - select **YouTube_icon.ico** from the folder, click on OK, then Apply, then again OK.
 
-`ytdwnldr.bat` updates yt-dlp every time it starts, so YouTube changes are picked up automatically.
+`ytdwnldr.bat` saves the final file to your Desktop (it sets the `YTALBY_OUTPUT` environment variable; to use another folder, edit that line in the `.bat`). It also updates yt-dlp every time it starts, so YouTube changes are picked up automatically.
 
 To run the tests: `python test_selector.py`
 ---
