@@ -4,11 +4,7 @@ def get_video_info(url: str):
     ydl_opts = {
         "quiet": False,
         "skip_download": True,
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["web_embedded"]
-            }
-        }
+        "noplaylist": True,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=False)

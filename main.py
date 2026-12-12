@@ -1,10 +1,10 @@
 from extractor import get_video_info, extract_formats
 from downloader import download_video, download_audio
-from selector import *
-from converter import *
+from selector import get_available_resolutions, select_resolution, select_video, select_audio
+from converter import process, safe_name
 
 def estimate_size(video, audio, duration):
-    bitrate = (video.get("tbr", 0) if video else 0) + (audio.get("abr", 0) if audio else 0)
+    bitrate = ((video.get("tbr") or 0) if video else 0) + ((audio.get("abr") or 0) if audio else 0)
     if bitrate == 0 or duration == 0:
         return "Unknown"
     return f"{(bitrate * duration) / (8 * 1024):.2f} MB"
@@ -28,35 +28,33 @@ def main():
     print("\nFetching info...")
     info = get_video_info(url)
     video_formats, audio_formats = extract_formats(info)
-    duration = info.get("duration", 0)
+    duration = info.get("duration") or 0
     mode = select_mode()
     video = None
     audio = None
-    res = None
+    name = safe_name(info.get("title") or "video")
     if mode in ["1", "3"]:
         resolutions = get_available_resolutions(video_formats)
         if not resolutions:
             print("No 1080p+ available")
             return
-        res = select_resolution(resolutions)
+        res = select_resolution(resolutions, video_formats)
         video = select_video(video_formats, res)
+        if not video:
+            return
+        name += f"_{res}p"
     if mode in ["2", "3"]:
         audio = select_audio(audio_formats)
+        if not audio:
+            return
     print(f"\nEstimated size: {estimate_size(video, audio, duration)}")
     if not confirm():
         print("Cancelled.")
         return
-    if mode in ["1", "3"]:
-        video_path = download_video(url, video)
-    if mode in ["2", "3"]:
-        audio_path = download_audio(url, audio)
+    video_path = download_video(url, video) if video else None
+    audio_path = download_audio(url, audio) if audio else None
     print("\nProcessing...")
-    if mode == "1":
-        process_video_only(video_path, res)
-    elif mode == "2":
-        process_audio_only(audio_path)
-    else:
-        process_both(video_path, audio_path, res)
+    process(video_path, audio_path, name)
     print("\nDone!")
 
 if __name__ == "__main__":

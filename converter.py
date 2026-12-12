@@ -1,11 +1,12 @@
 import subprocess
 import os
+import re
 
 OUTPUT_DIR = "output"
 
-def ensure_output_dir():
-    if not os.path.exists(OUTPUT_DIR):
-        os.makedirs(OUTPUT_DIR)
+def safe_name(title):
+    # strip characters Windows does not allow in filenames
+    return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", title).strip(" .")[:100] or "video"
 
 def get_codec(file_path, stream):
     cmd = [
@@ -17,75 +18,49 @@ def get_codec(file_path, stream):
     ]
     try:
         return subprocess.check_output(cmd).decode().strip()
-    except:
+    except (OSError, subprocess.CalledProcessError):
         return None
 
 def run_ffmpeg(cmd):
     try:
         subprocess.run(cmd, check=True)
         return True
-    except:
+    except (OSError, subprocess.CalledProcessError):
         print("FFmpeg failed")
         return False
-
-def finalize(temp, final):
-    if os.path.exists(temp):
-        os.rename(temp, final)
 
 def cleanup(*files):
     for f in files:
         if f and os.path.exists(f):
             os.remove(f)
 
-#VIDEO
-def process_video_only(video_path, res):
-    ensure_output_dir()
-    final = os.path.join(OUTPUT_DIR, f"final_{res}.mp4")
+def process(video_path, audio_path, name):
+    """Make name.mp4 (video, or video+audio) or name.m4a (audio only)."""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    final = os.path.join(OUTPUT_DIR, name + (".mp4" if video_path else ".m4a"))
     temp = final + ".part"
-    vcodec = get_codec(video_path, "v:0")
-    cmd = ["ffmpeg", "-y", "-i", video_path]
-    if vcodec != "h264":
-        cmd += ["-c:v", "libx264", "-crf", "18", "-preset", "slow"]
+    cmd = ["ffmpeg", "-y"]
+    for p in (video_path, audio_path):
+        if p:
+            cmd += ["-i", p]
+    if video_path:
+        if get_codec(video_path, "v:0") == "h264":
+            cmd += ["-c:v", "copy"]
+        else:
+            cmd += ["-c:v", "libx264", "-crf", "18", "-preset", "medium"]
     else:
-        cmd += ["-c:v", "copy"]
-    cmd += ["-an", "-f", "mp4", temp]
-    print("\nProcessing video...")
-    if run_ffmpeg(cmd):
-        finalize(temp, final)
-        print("Saved:", final)
-    cleanup(video_path)
-
-#AUDIO
-def process_audio_only(audio_path):
-    ensure_output_dir()
-    final = os.path.join(OUTPUT_DIR, "final_audio.m4a")
-    temp = final + ".part"
-    acodec = get_codec(audio_path, "a:0")
-    cmd = ["ffmpeg", "-y", "-i", audio_path]
-    if acodec != "aac":
-        cmd += ["-c:a", "aac", "-b:a", "192k"]
+        cmd += ["-vn"]
+    if audio_path:
+        if get_codec(audio_path, "a:0") == "aac":
+            cmd += ["-c:a", "copy"]
+        else:
+            cmd += ["-c:a", "aac", "-b:a", "192k"]
     else:
-        cmd += ["-c:a", "copy"]
-    cmd += ["-vn", "-f", "mp4", temp]
-    print("\nProcessing audio...")
-    if run_ffmpeg(cmd):
-        finalize(temp, final)
-        print("Saved:", final)
-    cleanup(audio_path)
-
-#BOTH
-def process_both(video_path, audio_path, res):
-    ensure_output_dir()
-    final = os.path.join(OUTPUT_DIR, f"final_{res}.mp4")
-    temp = final + ".part"
-    vcodec = get_codec(video_path, "v:0")
-    acodec = get_codec(audio_path, "a:0")
-    cmd = ["ffmpeg", "-y", "-i", video_path, "-i", audio_path]
-    cmd += ["-c:v", "copy"] if vcodec == "h264" else ["-c:v", "libx264", "-crf", "18", "-preset", "slow"]
-    cmd += ["-c:a", "copy"] if acodec == "aac" else ["-c:a", "aac", "-b:a", "192k"]
+        cmd += ["-an"]
     cmd += ["-f", "mp4", temp]
-    print("\nProcessing video + audio...")
     if run_ffmpeg(cmd):
-        finalize(temp, final)
+        os.replace(temp, final)
         print("Saved:", final)
+    else:
+        cleanup(temp)
     cleanup(video_path, audio_path)
