@@ -63,10 +63,12 @@ Downloaded files will be saved in:
 
 ```
 output/
- ├── final_1080.mp4
- ├── final_1440.mp4
- ├── final_audio.m4a
+ ├── <video title>_1080p.mp4
+ ├── <video title>_1440p.mp4
+ ├── <video title>.m4a
 ```
+
+Files are named after the video title (and resolution for video).
 
 ---
 
@@ -74,7 +76,11 @@ output/
 
 ### Step 0:
 
-Clone this repo to your device.
+Clone this repo to your device, then install Python 3 and the dependencies:
+
+```bash
+pip install -r requirements.txt
+```
 
 ### Step 1:
 
@@ -107,6 +113,10 @@ cd /d "C:\Users\updatethispath\ytalby"
 - Another pop up will come, click on Browse.
 
 - select **YouTube_icon.ico** from the folder, click on OK, then Apply, then again OK.
+
+`ytdwnldr.bat` updates yt-dlp every time it starts, so YouTube changes are picked up automatically.
+
+To run the tests: `python test_selector.py`
 ---
 ### Result:
 
@@ -116,11 +126,9 @@ Now you will have a shortcut on Desktop with YouTube icon. when you double click
 ## How It Works
 
 1. Extract formats using yt-dlp.
-2. Select best streams.
+2. Select best streams, preferring H.264 (video) and AAC (audio).
 3. Download video & audio.
-4. Convert to:
-   - H.264 (video)
-   - AAC (audio)  
+4. If the streams are already H.264 / AAC, they are copied as they are (fast, no quality loss). Otherwise they are converted to H.264 / AAC.
 5. Merge into MP4 container.
 
 ---
@@ -128,7 +136,7 @@ Now you will have a shortcut on Desktop with YouTube icon. when you double click
 ## Notes
 
 - Only resolutions **≥1080p** are supported.
-- Conversion may take time for high-resolution videos.
+- YouTube offers H.264 only up to 1080p. Higher resolutions (1440p, 4K) are marked "no H.264, will re-encode" in the resolution list, and conversion can take a long time.
 - FFmpeg must be installed.
 
 ---
