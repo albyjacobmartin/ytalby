@@ -19,9 +19,12 @@ def extract_formats(info):
             video_formats.append({
                 "format_id": f.get("format_id"),
                 "ext": f.get("ext"),
+                "width": f.get("width"),
                 "height": f.get("height"),
                 "vcodec": f.get("vcodec"),
                 "tbr": f.get("tbr"),
+                "filesize": f.get("filesize"),
+                "dynamic_range": f.get("dynamic_range"),
             })
         if f.get("acodec") and f.get("acodec") != "none" and f.get("vcodec") == "none":
             audio_formats.append({
@@ -29,5 +32,7 @@ def extract_formats(info):
                 "ext": f.get("ext"),
                 "acodec": f.get("acodec"),
                 "abr": f.get("abr"),
+                "filesize": f.get("filesize"),
+                "language_preference": f.get("language_preference"),
             })
     return video_formats, audio_formats

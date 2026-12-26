@@ -1,4 +1,5 @@
 import yt_dlp
+import glob
 import os
 import uuid
 
@@ -15,7 +16,12 @@ def download_stream(url, format_id, filename):
         "noplaylist": True,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        ydl.download([url])
+        try:
+            ydl.download([url])
+        except yt_dlp.utils.DownloadError:
+            for leftover in glob.glob(os.path.join(TEMP_DIR, filename + "*")):
+                os.remove(leftover)
+            raise
 
 def download_video(url, video_format):
     filename = generate_filename("video", video_format.get("ext", "mp4"))

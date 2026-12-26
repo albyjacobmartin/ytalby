@@ -34,10 +34,18 @@ def cleanup(*files):
         if f and os.path.exists(f):
             os.remove(f)
 
+def free_path(name, ext):
+    path = os.path.join(OUTPUT_DIR, name + ext)
+    n = 2
+    while os.path.exists(path):
+        path = os.path.join(OUTPUT_DIR, f"{name} ({n}){ext}")
+        n += 1
+    return path
+
 def process(video_path, audio_path, name):
-    """Make name.mp4 (video, or video+audio) or name.m4a (audio only)."""
+    """Make name.mp4 (video, or video+audio) or name.m4a (audio only). Returns True if saved."""
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    final = os.path.join(OUTPUT_DIR, name + (".mp4" if video_path else ".m4a"))
+    final = free_path(name, ".mp4" if video_path else ".m4a")
     temp = final + ".part"
     cmd = ["ffmpeg", "-y"]
     for p in (video_path, audio_path):
@@ -47,7 +55,7 @@ def process(video_path, audio_path, name):
         if get_codec(video_path, "v:0") == "h264":
             cmd += ["-c:v", "copy"]
         else:
-            cmd += ["-c:v", "libx264", "-crf", "18", "-preset", "medium"]
+            cmd += ["-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p"]  # 8-bit: most players cannot play 10-bit H.264
     else:
         cmd += ["-vn"]
     if audio_path:
@@ -58,9 +66,14 @@ def process(video_path, audio_path, name):
     else:
         cmd += ["-an"]
     cmd += ["-f", "mp4", temp]
-    if run_ffmpeg(cmd):
-        os.replace(temp, final)
-        print("Saved:", final)
-    else:
+    if not run_ffmpeg(cmd):
         cleanup(temp)
+        print("\nNot saved. The downloaded files were kept:")
+        for p in (video_path, audio_path):
+            if p:
+                print(" ", os.path.abspath(p))
+        return False
+    os.replace(temp, final)
+    print("Saved:", final)
     cleanup(video_path, audio_path)
+    return True

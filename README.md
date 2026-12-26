@@ -9,7 +9,8 @@ A fast and clean YouTube downloader built with Python.
 - Video only (MP4 container - H.264 codec)
 - Audio only (M4A container - AAC codec)
 - Video + Audio merge (MP4 container - H.264 and AAC codec)
-- Resolution selection (1080p and above)
+- Resolution selection (width or height of 1080 and above)
+- Picks the original audio language, not a dub
 - Automatic conversion using FFmpeg
 - Clean CLI interface
 - Safe processing (no corrupted files)
@@ -63,12 +64,12 @@ Downloaded files will be saved in:
 
 ```
 output/
- ├── <video title>_1080p.mp4
- ├── <video title>_1440p.mp4
+ ├── <video title>_1920x1080.mp4
+ ├── <video title>_2560x1440.mp4
  ├── <video title>.m4a
 ```
 
-Files are named after the video title (and resolution for video).
+Files are named after the video title (and resolution for video). If the name is already taken, ` (2)` is added instead of overwriting.
 
 ---
 
@@ -123,7 +124,9 @@ Now you will have a shortcut on Desktop with YouTube icon. when you double click
 
 ## Notes
 
-- Only resolutions **≥1080p** are supported.
+- Only resolutions where the width or height is **at least 1080** are listed.
+- If the conversion fails, the downloaded files are kept in the Temp folder.
+- HDR is used only if there is no standard version; it is converted to 8-bit, so colours may look dull.
 - YouTube offers H.264 only up to 1080p. Higher resolutions (1440p, 4K) are marked "no H.264, will re-encode" in the resolution list, and conversion can take a long time.
 - FFmpeg must be installed.
 
