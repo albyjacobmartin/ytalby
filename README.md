@@ -36,6 +36,22 @@ Verify installation:
 ffmpeg -version
 ```
 
+### 2. Deno
+
+yt-dlp uses Deno to get past YouTube's JavaScript checks. Without it, some formats may be missing (for example, lower audio quality) or downloads may fail.
+
+#### Windows (Command Prompt):
+
+```bash
+winget install DenoLand.Deno
+```
+
+Open a new Command Prompt, then verify installation:
+
+```bash
+deno --version
+```
+
 ---
 
 ## Usage
@@ -85,11 +101,13 @@ pip install -r requirements.txt
 
 ### Step 1:
 
-In **ytdwnldr.bat**, update:
+Open **ytdwnldr.bat** in a text editor. The path on the `cd` line is the author's own folder, so replace it with the folder where you cloned this repo, or the launcher will not work:
 
 ```bash
 cd /d "C:\Users\updatethispath\ytalby"
 ```
+
+If you move the folder later, update this path again and recreate the shortcut from Step 2.
 
 ### Step 2:
 

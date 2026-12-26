@@ -14,6 +14,8 @@ def download_stream(url, format_id, filename):
         "format": format_id,
         "outtmpl": os.path.join(TEMP_DIR, filename),
         "noplaylist": True,
+        "quiet": True,  # errors and warnings are still shown
+        "noprogress": False,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         try:

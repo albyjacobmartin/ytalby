@@ -2,7 +2,7 @@ import yt_dlp
 
 def get_video_info(url: str):
     ydl_opts = {
-        "quiet": False,
+        "quiet": True,  # errors and warnings are still shown
         "skip_download": True,
         "noplaylist": True,
     }

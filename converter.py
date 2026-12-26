@@ -47,7 +47,7 @@ def process(video_path, audio_path, name):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     final = free_path(name, ".mp4" if video_path else ".m4a")
     temp = final + ".part"
-    cmd = ["ffmpeg", "-y"]
+    cmd = ["ffmpeg", "-v", "error", "-stats", "-y"]
     for p in (video_path, audio_path):
         if p:
             cmd += ["-i", p]
