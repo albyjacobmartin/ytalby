@@ -56,22 +56,22 @@ deno --version
 
 ## Usage
 
-0. Create a folder.
-1. Download `ytalby.exe` from **Releases** to that folder
-2. Run (double click the .exe file):
+1. Create a folder.
+2. Download `ytalby.exe` from **Releases** to that folder
+3. Run (double click the .exe file):
 
 ```bash
 ytalby.exe
 ```
-3. When you download and run the release version, windows defender will give a pop up "unrecognized app". Click on "More info", then click on "Run anyway". It will open terminal.
+4. When you download and run the release version, windows defender will give a pop up "unrecognized app". Click on "More info", then click on "Run anyway". It will open terminal.
 
-4. Follow instructions:
+5. Follow instructions:
    - Enter YouTube URL
    - Select mode (video/audio/both)
    - Select resolution
    - Confirm download
 
-5. Once the download is completed, two folders will be generated in the folder: Output and Temp. The Output folder will store the final video or audio file, while the Temp folder will hold the raw downloaded data. This temporary data is used to process and create the final file, after which it will be automatically removed from the Temp folder.
+6. Once the download is completed, two folders will be generated in the folder: Output and Temp. The Output folder will store the final video or audio file, while the Temp folder will hold the raw downloaded data. This temporary data is used to process and create the final file, after which it will be automatically removed from the Temp folder.
 ---
 
 ## Output
