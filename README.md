@@ -147,9 +147,3 @@ Now you will have a shortcut on Desktop with YouTube icon. when you double click
 - HDR is used only if there is no standard version; it is converted to 8-bit, so colours may look dull.
 - YouTube offers H.264 only up to 1080p. Higher resolutions (1440p, 4K) are marked "no H.264, will re-encode" in the resolution list, and conversion can take a long time.
 - FFmpeg must be installed.
-
----
-
-## Message from Author
-If you are having any issues/confusion, feel free to contact me through LinkedIn.
-If you like this project, support by giving a star for this repo.
